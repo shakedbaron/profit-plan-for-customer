@@ -1,0 +1,362 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>בניית תוכנית אימונים למתאמן | PDF להורדה</title>
+  <meta name="description" content="בניית תוכנית אימונים למתאמן (Full Body) והפקת PDF להורדה לפי גיל, משקל, מצב רפואי ורקע ספורטיבי." />
+
+  <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
+
+  <style>
+    body{
+      margin:0;
+      font-family:system-ui, -apple-system, "Segoe UI", Arial, "Noto Sans Hebrew", sans-serif;
+      background:#000;
+      color:#fff;
+    }
+    .wrap{max-width:980px;margin:auto;padding:24px}
+    h1{margin:0;color:#ff1f1f;font-size:28px}
+    .sub{margin:10px 0 0;color:#eee;opacity:.9;line-height:1.5}
+    .card{
+      margin-top:16px;
+      padding:16px;
+      border:1px solid #333;
+      border-radius:14px;
+      background:#0b0b0b;
+    }
+    label{display:block;margin-top:12px;font-weight:800}
+    input,select,textarea{
+      width:100%;
+      padding:10px;
+      margin-top:6px;
+      border-radius:10px;
+      border:1px solid #444;
+      background:#111;
+      color:#fff;
+      outline:none;
+    }
+    textarea{min-height:92px;resize:vertical}
+    .row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+    @media (max-width:620px){.row{grid-template-columns:1fr}}
+    button{
+      width:100%;
+      margin-top:14px;
+      padding:12px;
+      font-weight:900;
+      cursor:pointer;
+      border:none;
+      border-radius:12px;
+    }
+    .primary{background:#ff1f1f;color:#fff}
+    .ok{background:#fff;color:#000}
+    .muted{color:#ddd;opacity:.85;font-size:13px;margin-top:10px;line-height:1.5}
+    .preview{
+      white-space:pre-wrap;
+      background:#111;
+      padding:12px;
+      border-radius:12px;
+      margin-top:16px;
+      font-size:13px;
+      border:1px solid #ff1f1f;
+      line-height:1.5;
+    }
+    .pill{
+      display:inline-block;
+      padding:6px 10px;
+      border-radius:999px;
+      border:1px solid #333;
+      background:#070707;
+      color:#fff;
+      font-size:12px;
+      margin-top:10px;
+    }
+    .alert{
+      margin-top:12px;
+      padding:12px;
+      border-radius:12px;
+      border:1px solid #6b1b1b;
+      background:#140606;
+      color:#fff;
+      font-size:13px;
+      line-height:1.5;
+    }
+    .grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:16px}
+    @media (max-width:900px){.grid{grid-template-columns:1fr}}
+  </style>
+</head>
+
+<body>
+<div class="wrap">
+  <h1>בניית תוכנית אימונים למתאמן</h1>
+  <p class="sub">
+    ממלאים פרטים בסיסיים — ומקבלים תוכנית <strong>Full Body</strong> התחלתית (4 שבועות) למתאמנים חדשים, כולל סטים/חזרות והמלצת משקל התחלתית.
+  </p>
+  <div class="pill">אדום • שחור • לבן | PDF להורדה</div>
+
+  <div class="grid">
+    <div class="card">
+      <div class="row">
+        <div>
+          <label for="age">גיל</label>
+          <input id="age" type="number" min="12" max="90" placeholder="לדוגמה: 24" />
+        </div>
+        <div>
+          <label for="weight">משקל (ק״ג)</label>
+          <input id="weight" type="number" min="30" max="250" placeholder="לדוגמה: 78" />
+        </div>
+      </div>
+
+      <label for="freq">תדירות פעילות בעבר (בחצי שנה–שנה האחרונות)</label>
+      <select id="freq">
+        <option value="0">כמעט לא / לא עשיתי</option>
+        <option value="1">1–2 פעמים בשבוע</option>
+        <option value="2">3–4 פעמים בשבוע</option>
+        <option value="3">5+ פעמים בשבוע</option>
+      </select>
+
+      <label for="medical">בעיה רפואית? אם כן, לפרט</label>
+      <textarea id="medical" placeholder="לדוגמה: כאבי גב תחתון, פציעת ברך, לחץ דם, אסתמה... אם אין, השאר ריק."></textarea>
+
+      <div class="alert">
+        <strong>חשוב:</strong> זו תוכנית כללית למתחילים ואינה ייעוץ רפואי. אם קיימת בעיה רפואית/כאב מתמשך/סחרחורת/קוצר נשימה חריג—התייעץ עם רופא/פיזיותרפיסט/מאמן מוסמך לפני התחלה.
+        בכל תרגיל: לעצור אם יש כאב חד או החמרה.
+      </div>
+
+      <button class="primary" onclick="generate()">צור תוכנית</button>
+      <button class="ok" onclick="makePDF()" id="pdfBtn" disabled>הורד PDF</button>
+
+      <div class="muted">
+        איך נקבע “משקל”? בתוכנית תופיע המלצה התחלתית (בק״ג) + כלל מקצועי:
+        <strong>בחר משקל שמאפשר את החזרות עם טכניקה נקייה, ובסוף הסט נשארות 2–3 חזרות “ברזרבה”</strong> (RPE ~6–7). אם לא בטוח—התחל קל והעלה בהדרגה.
+      </div>
+    </div>
+
+    <div class="card">
+      <strong>תצוגה מקדימה</strong>
+      <div class="preview" id="out"></div>
+      <div class="muted">טיפ: אחרי עדכון התוכנית, אפשר להוריד שוב PDF — הקישור לא משתנה אם מעלים את הקובץ לאותו ריפו.</div>
+    </div>
+  </div>
+</div>
+
+<script>
+let planText = "";
+
+/** Utilities */
+function clamp(n, a, b){ return Math.max(a, Math.min(b, n)); }
+function nz(x, fallback){ return (x === null || x === undefined || x === "" ? fallback : x); }
+function freqLabel(v){
+  const f = Number(v);
+  if (f === 0) return "כמעט לא / לא";
+  if (f === 1) return "1–2 פעמים בשבוע";
+  if (f === 2) return "3–4 פעמים בשבוע";
+  return "5+ פעמים בשבוע";
+}
+function hasMedical(med){ return (med || "").trim().length > 0; }
+
+/**
+ * Conservative suggested starting loads (kg).
+ * These are guidelines only, based on bodyweight and novice norms.
+ * The user must adjust to technique & RPE 6–7 (2–3 reps in reserve).
+ */
+function suggestedLoads(bodyKg, medical, freq){
+  const bw = Number(bodyKg);
+  const medFlag = medical ? 0.85 : 1.0; // lower loads if medical notes exist
+  const f = Number(freq);
+  const activityFactor = (f >= 2 ? 1.10 : (f === 1 ? 1.0 : 0.95));
+
+  // Dumbbell per-hand approximations (rounded)
+  const dbPress = Math.round(clamp(bw * 0.10 * medFlag * activityFactor, 4, 16));     // DB bench press per hand
+  const dbRow   = Math.round(clamp(bw * 0.12 * medFlag * activityFactor, 6, 20));     // DB row per hand
+  const dbRDL   = Math.round(clamp(bw * 0.12 * medFlag * activityFactor, 6, 22));     // DB RDL per hand
+  const goblet  = Math.round(clamp(bw * 0.18 * medFlag * activityFactor, 8, 28));     // Goblet squat single DB
+  const curls   = Math.round(clamp(bw * 0.05 * medFlag * activityFactor, 3, 10));     // DB curls per hand
+  const triceps = Math.round(clamp(bw * 0.06 * medFlag * activityFactor, 4, 12));     // Triceps pushdown (stack guide)
+
+  // Machines / bar guides (total load, rounded)
+  const legPress = Math.round(clamp(bw * 0.70 * medFlag * activityFactor, 40, 120));
+  const latPulldown = Math.round(clamp(bw * 0.35 * medFlag * activityFactor, 20, 60));
+  const chestPress = Math.round(clamp(bw * 0.30 * medFlag * activityFactor, 15, 55));
+
+  return {
+    dbPress, dbRow, dbRDL, goblet, curls, triceps,
+    legPress, latPulldown, chestPress
+  };
+}
+
+function generate(){
+  const age = Number(document.getElementById('age').value);
+  const body = Number(document.getElementById('weight').value);
+  const freq = Number(document.getElementById('freq').value);
+  const med = document.getElementById('medical').value.trim();
+
+  if (!Number.isFinite(age) || age < 12 || age > 90){
+    document.getElementById('out').textContent = "שגיאה: נא להזין גיל תקין (12–90).";
+    document.getElementById('pdfBtn').disabled = true;
+    return;
+  }
+  if (!Number.isFinite(body) || body < 30 || body > 250){
+    document.getElementById('out').textContent = "שגיאה: נא להזין משקל תקין (30–250 ק\"ג).";
+    document.getElementById('pdfBtn').disabled = true;
+    return;
+  }
+
+  const medicalFlag = hasMedical(med);
+  const loads = suggestedLoads(body, medicalFlag, freq);
+
+  // Conservative schedule for beginners: 3 days/week full body + optional cardio
+  // Provide A/B template alternating.
+  const rpe = medicalFlag ? "RPE 5–6" : (freq >= 2 ? "RPE 6–7" : "RPE 6");
+  const rest = "מנוחה בין סטים: 60–120 שנ׳";
+
+  const warmup = [
+    "5–8 דק׳ הליכה/אופניים קל + דופק עולה בהדרגה",
+    "מוביליטי: קרסול–ירך–חזה–כתף (2–3 דק׳)",
+    "סט חימום קל לכל תרגיל לפני הסטים העובדים"
+  ];
+
+  const safety = [
+    "טכניקה לפני משקל.",
+    "להפסיק אם יש כאב חד/החמרה.",
+    "להשאיר 2–3 חזרות ברזרבה בכל סט (לא להגיע לכשל).",
+    "התקדמות: קודם להוסיף חזרות, ואז משקל קטן (2–5%)."
+  ];
+
+  const programHeader =
+`בניית תוכנית אימונים למתאמן — תוכנית Full Body התחלתית (4 שבועות)
+
+פרטי מתאמן:
+• גיל: ${age}
+• משקל: ${body} ק״ג
+• רקע פעילות: ${freqLabel(freq)}
+• מצב רפואי: ${medicalFlag ? med : "לא דווח"}
+
+יעד התוכנית:
+• בניית בסיס כוח-כללי, טכניקה ועקביות למתאמן חדש.
+• 3 אימונים בשבוע (45–60 דק׳). אופציונלי: 1–2 קרדיו קל בימים אחרים.
+
+עצימות:
+• ${rpe} (סוף הסט: נשארות 2–3 חזרות ברזרבה)
+• ${rest}
+`;
+
+  // Full body content: chest, back, legs, core, biceps, triceps.
+  // Use common beginner-friendly exercises (machines/dumbbells).
+  const workoutA =
+`אימון A (Full Body)
+חימום:
+${warmup.map(x => "• " + x).join("\n")}
+
+1) רגליים — Leg Press (מכונה)
+• 3 סטים × 10 חזרות
+• משקל התחלתי מומלץ: ~${loads.legPress} ק״ג (לתחושה ${rpe})
+• דגש: תנועה מבוקרת, טווח נוח, גב צמוד למשענת
+
+2) חזה — Chest Press (מכונה) או לחיצת חזה עם משקולות יד
+• 3 × 10
+• משקל התחלתי מומלץ (מכונה): ~${loads.chestPress} ק״ג | (משקולות יד): ~${loads.dbPress} ק״ג לכל יד
+• דגש: כתפיים “נמוכות”, שליטה מלאה
+
+3) גב — Lat Pulldown (פולי עליון) / חתירה בכבל
+• 3 × 10–12
+• משקל התחלתי מומלץ (פולי): ~${loads.latPulldown} ק״ג
+• דגש: למשוך עם גב/שכמה, לא “למשוך עם הידיים בלבד”
+
+4) ישבן/אחורי ירך — Romanian Deadlift עם משקולות יד (קל) או Hip Bridge
+• 3 × 10
+• משקל התחלתי מומלץ (RDL): ~${loads.dbRDL} ק״ג לכל יד
+• דגש: גב ניטרלי, ציר ירך, תנועה איטית
+
+5) יד קדמית (Biceps) — כפיפת מרפקים עם משקולות יד
+• 2 × 12
+• משקל התחלתי מומלץ: ~${loads.curls} ק״ג לכל יד
+
+6) יד אחורית (Triceps) — Triceps Pushdown (כבל) / מקבילים מסייע
+• 2 × 12
+• משקל התחלתי מומלץ (כבל): ~${loads.triceps} ק״ג (תלוי מכונה)
+
+7) בטן/ליבה — Plank + Dead Bug
+• פלאנק: 2 סטים × 25–40 שנ׳
+• Dead Bug: 2 × 8 לכל צד
+`;
+
+  const workoutB =
+`אימון B (Full Body)
+חימום:
+${warmup.map(x => "• " + x).join("\n")}
+
+1) רגליים — Goblet Squat (סקוואט עם משקולת יד) או סקוואט לכיסא
+• 3 × 10
+• משקל התחלתי מומלץ: ~${loads.goblet} ק״ג (גובלט)
+• דגש: שליטה, ברכיים בהתאם לנוחות, לא להיכנס לטווח כואב
+
+2) גב — One-Arm Dumbbell Row (חתירה יד אחת)
+• 3 × 10 לכל צד
+• משקל התחלתי מומלץ: ~${loads.dbRow} ק״ג לכל יד
+• דגש: שכמה אחורה-מטה, תנועה יציבה
+
+3) חזה — Push-Ups על משטח מוגבה / לחיצת חזה קלה
+• 3 × 8–12
+• משקל: התאמת גובה/עומס כך שסוף סט ב-${rpe}
+
+4) אחורי ירך/ישבן — Hip Thrust / Glute Bridge
+• 3 × 12
+• משקל: משקל גוף, ובהמשך להוסיף משקל קטן לפי יכולת
+
+5) כתפיים (אופציונלי למתחילים) — Lateral Raise קל
+• 2 × 12
+• משקל: 2–6 ק״ג לכל יד (להתחיל קל מאוד)
+
+6) יד קדמית (Biceps) — Hammer Curl
+• 2 × 12
+• משקל: ~${loads.curls} ק״ג לכל יד (או מעט פחות)
+
+7) יד אחורית (Triceps) — Overhead Extension קל / כבל
+• 2 × 12
+• משקל: קל, טכניקה נקייה (ללא כאב כתף)
+
+8) בטן/ליבה — Pallof Press / Side Plank
+• Pallof: 2 × 10 לכל צד
+• Side Plank: 2 × 20–30 שנ׳ לכל צד
+`;
+
+  const weekly =
+`סידור שבועי מומלץ (4 שבועות):
+• שבוע 1–2: יום א׳ אימון A | יום ג׳ אימון B | יום ה׳ אימון A
+• שבוע 3–4: יום א׳ אימון B | יום ג׳ אימון A | יום ה׳ אימון B
+
+קרדיו (אופציונלי 1–2 פעמים בשבוע):
+• 20–30 דק׳ הליכה/אופניים בעצימות קלה–בינונית (אפשר לדבר במשפטים).
+• אם משקל גבוה/ברך רגישה: להעדיף אימפקט נמוך (אופניים/אליפטיקל).
+
+התקדמות (כלל מקצועי):
+• אם ביצעת את כל הסטים בטכניקה טובה והיה “קל יחסית” — הוסף 1–2 חזרות או 2–5% משקל בשבוע הבא.
+`;
+
+  const footer =
+`כללים חשובים:
+${safety.map(x => "• " + x).join("\n")}
+
+הבהרה:
+אין לראות בתוכנית זו ייעוץ רפואי. התאמות אישיות (פציעות/מחלות/מטרות ספציפיות) דורשות איש מקצוע.
+`;
+
+  planText = [programHeader, weekly, workoutA, workoutB, footer].join("\n\n");
+
+  document.getElementById('out').textContent = planText;
+  document.getElementById('pdfBtn').disabled = false;
+}
+
+function makePDF(){
+  const { jsPDF } = window.jspdf;
+  const doc = new jsPDF();
+
+  // PDF basic layout: split to fit page
+  const lines = doc.splitTextToSize(planText, 180);
+  doc.text(lines, 10, 10);
+  doc.save("workout-plan-full-body.pdf");
+}
+</script>
+</body>
+</html>
